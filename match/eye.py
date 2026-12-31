@@ -5,7 +5,7 @@ from ink import *
 from pins import E
 
 # the word each was numbered in: the same shape elsewhere can start its numbers a point off
-SRC = {"تا": ("بابا", 0), "با": ("بابا", 0), "حو": ("خورشید", 0), "ثر": ("پروانه", 0), "یا": ("دریا", 2), "پر": ("پروانه", 0), "بر": ("پروانه", 0), "نه": ("پروانه", 3), "به": ("پروانه", 3), "هر": ("خواهر", 2), "سه": ("مدرسه", 2)}; CAN = {}
+SRC = {"تا": ("بابا", 0), "با": ("بابا", 0), "حو": ("خورشید", 0), "ثر": ("پروانه", 0), "یا": ("دریا", 2), "پر": ("پروانه", 0), "بر": ("پروانه", 0), "یز": ("پروانه", 0), "نه": ("پروانه", 3), "به": ("پروانه", 3), "هر": ("خواهر", 2), "سه": ("مدرسه", 2)}; CAN = {}
 def canon(t, v, C, w):
     """This run's contours with the numbers they had in the picture they were pinned on."""
     if t not in SRC or SRC[t][0] == w: return C

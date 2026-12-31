@@ -7,16 +7,21 @@
 <meta name="description" content="Persian words in plain naskh letters turn into nastaliq, letter by letter, to see why nastaliq reads as it does.">
 <meta property="og:title" content="Aavizoon">
 <meta property="og:description" content="Plain Persian letters turn into nastaliq, to see why it reads as it does.">
-<meta property="og:image" content="https://behdad.github.io/aavizoon/og-card.png">
-<meta property="og:url" content="https://behdad.github.io/aavizoon/">
+<meta property="og:image" content="https://behdad.org/aavizoon/og-card.png">
+<link rel="canonical" href="https://behdad.org/aavizoon/">
+<meta property="og:url" content="https://behdad.org/aavizoon/">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Lalezar&amp;family=PT+Sans:ital,wght@0,400;0,700;1,400&amp;family=Vazirmatn&amp;display=swap">
 <style>
   :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --page: #fef7f7; --ink: #333; }
   body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--page); color: var(--ink); font: 16px "PT Sans", system-ui, sans-serif; }
-  header { padding: 12px 24px 0; }
-  h1 { display: inline; margin: 0 10px 0 0; font-size: 22px; color: var(--dark); }
+  header { display: flex; align-items: center; gap: 4px 20px; padding: 10px 24px 0; }
+  header p { flex: 1; margin: 0; }
+  h1, .fa { margin: 0; font: 32px/1.2 Anton, sans-serif; letter-spacing: .02em; color: var(--accent); }
+  .fa { font-family: Lalezar, Vazirmatn, sans-serif; letter-spacing: 0; }
   a { color: var(--link); }
-  .keys { color: #777; }
+  .keys { display: block; color: #777; }
   @media (pointer: coarse) { .keys { display: none; } }      /* a finger, so likely no keyboard */
   .bar { display: flex; gap: 14px; align-items: center; margin: 12px 24px 0; padding: 10px 16px; background: #fff; border-radius: 8px; box-shadow: 0 1px 8px #0002; }
   input { flex: 1; min-width: 60px; height: 28px; accent-color: var(--accent); }
@@ -34,7 +39,7 @@
   #words .on { background: var(--dark); color: #fff; }
   footer { padding: 4px 24px 12px; font-size: 14px; color: #777; }
   @media (max-width: 700px), (max-height: 500px) {
-    header { padding: 8px 14px 0; font-size: 14px; } h1 { font-size: 19px; }
+    header { padding: 8px 14px 0; font-size: 14px; } h1, .fa { font-size: 26px; }
     .bar { margin: 8px 14px 0; padding: 6px 10px; gap: 9px; font-size: 14px; } button { padding: 7px 11px; }
     #plain { margin: 12px 14px 0; } #word { margin: 4px 14px; }
     footer { font-size: 12px; }
@@ -42,15 +47,16 @@
     #words { width: 190px; padding: 10px 14px 4px 0; } #words button { font-size: 16px; }
   }
   @media (max-width: 700px) {
+    header { flex-wrap: wrap; justify-content: space-between; } header p { order: 1; flex: 0 0 100%; }
     main { flex-direction: column; }
     #words { width: auto; flex-wrap: nowrap; overflow: auto hidden; padding: 6px 14px; } #words button { flex: none; font-size: 18px; }
   }
 </style>
-<header><h1>Aavizoon</h1><bdi>آویزون</bdi> is “hanging”, and nastaliq is hanging <i>naskh</i>. See where each letter of the plain word goes. <span class="keys"><b>Space</b> plays, <b>arrows</b> change the word.</span></header>
+<header><h1>Aavizoon</h1><p>It’s “hanging” in Persian, and nastaliq is hanging <i>naskh</i>. See where each letter of the plain word goes. <span class="keys"><b>Space</b> plays, <b>arrows</b> change the word.</span></p><bdi class="fa">آویزون</bdi></header>
 <div class="bar"><span>naskh</span><input id="slider" type="range" min="0" max="1" step="0.002" value="0" tabindex="-1"><span>nastaliq</span><button id="play" tabindex="-1" title="Space">Play</button><button id="colours" tabindex="-1">Colours</button></div>
 <main><div id="stage"><svg id="plain"></svg><svg id="word"></svg></div><div id="words"></div></main>
 <footer>Tap a letter to follow it alone, and again for all. By <a href="https://behdad.org/">Behdad Esfahbod</a>, made with Claude. The letters are from <a href="https://github.com/rastikerdar/vazirmatn">Vazirmatn</a> and <a href="https://github.com/farsi-fonts/fonts-irannastaliq">IranNastaliq</a>. <a href="https://github.com/behdad/aavizoon">Source</a></footer>
-<script src="words.js?v=7aecf70e"></script>
+<script src="words.js?v=faf4607c"></script>
 <script>
 // WORDS: [word, letters]; a letter has its colour, and its outlines, each as the points in naskh, those same points in
 // nastaliq, and for a few how far out of the straight way they go in between.

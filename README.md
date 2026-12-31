@@ -1,6 +1,6 @@
 # Aavizoon
 
-**https://behdad.github.io/aavizoon/**
+**https://behdad.org/aavizoon/**
 
 Persian words in plain, flat naskh letters turn into nastaliq. Each letter keeps its colour on the way, for learners to see
 why nastaliq reads as it does: which part of the hanging word is the letter they know.
@@ -26,7 +26,7 @@ letter end and the next begin. So:
 
 Only the dots, and the letters that stand alone, are matched by program (`match/auto.py`).
 
-The page is `index.html` with `words.js`, and needs nothing else.
+The page is `index.html` with `words.js`, and needs nothing else, but for the web fonts of its own text.
 
 ## To build the words again
 
