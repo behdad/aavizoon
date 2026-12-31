@@ -8,7 +8,7 @@ from ink import *
 from pins import E
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WORDS = json.loads(open(sys.argv[1] if len(sys.argv) > 1 else HERE + "/../words.js").read()[len("const WORDS = "):].rstrip().rstrip(";"))
+WORDS = [x for line in open(sys.argv[1] if len(sys.argv) > 1 else HERE + "/../words.js") for x in json.loads(line.split(" = ", 1)[1].rstrip().rstrip(";"))]
 OFF, CELL = 7, 4          # font units; the alef is some 1,300 tall
 SPECK = 8                 # cells
 
@@ -32,18 +32,18 @@ def thick(wrong):
 
 
 def check(entry):
-    word, letters = entry; found = []; place = [k for k, c in enumerate(word) if c not in " \u200c"]; assert len(place) == len(letters)
+    word, letters = entry; found = []; place = [k for k, c in enumerate(word) if c not in " \u200cـ"]; assert len(place) == len(letters)
     for end, which in enumerate("sq"):
         V = setw(word, which); drawn = {k: [np.array(p[end], float).reshape(-1, 2) for p in l["parts"]] for k, l in zip(place, letters)}; groups = []
         for run in runs(word):      # nastaliq is kerned, so a piece at a time; two letters the font draws as one glyph are one piece
             if which == "q" and any(k in V for k in run) or not groups: groups.append(list(run))
             else: groups[-1] += run
         for run in runs(word) if which == "q" else []:      # a dot that's been moved goes back
-            k, *by = E.get("".join(word[k] for k in run), {}).get("dot", (0, 0, 0))
+            k, *by = E.get(word[run[0]:run[-1] + 1], {}).get("dot", (0, 0, 0))
             if any(by): drawn[run[k]][-1] = drawn[run[k]][-1] - by
         low = min(p[:, 1].min() for l in drawn.values() for p in l) - min(q[1] for k, cs in V.items() if isinstance(k, int) for c in cs for g in c for q in curve([g], 12))
         for group in groups:
-            ink_ = [curve(c, 12)[:-1] - [0, -low] for k in group for c in V.get(k, [])]; mine = [drawn[k] for k in group]
+            ink_ = [curve(c, 12)[:-1] - [0, -low] for k in V if isinstance(k, int) and (k in group or word[k] == "ـ" and k - 1 in group) for c in V[k]]; mine = [drawn[k] for k in group]
             A, B = np.concatenate(ink_), np.concatenate([p for l in mine for p in l]); mv = [A[:, 0].min() - B[:, 0].min(), 0]; mine = [[p + mv for p in l] for l in mine]
             lo, hi = A.min(0) - 40, A.max(0) + 40; xs, ys = np.arange(lo[0], hi[0], CELL), np.arange(lo[1], hi[1], CELL)
             size = max(np.abs(np.ptp(A, 0) - np.ptp(B, 0)).max(), abs(A[:, 1].min() - B[:, 1].min()))
