@@ -2,23 +2,23 @@
 
 **https://behdad.org/aavizoon/**
 
-Persian words in plain, flat letters turn into nastaliq. Each letter keeps its colour on the way, for learners to see
-why nastaliq reads as it does: which part of the hanging word is the letter they know.
+Persian words in plain, flat letters turn into Nastaliq. Each letter keeps its colour on the way, for learners to see
+why Nastaliq reads as it does: which part of the hanging word is the letter they know.
 
-The name: آویزون, *aavizoon*, is "hanging" in everyday Persian, and *nastaliq* is *naskh* and *taʿliq*, "hanging".
+The name: آویزون, *aavizoon*, is "hanging" in everyday Persian, and *Nastaliq* is *Naskh* and *Taʿliq*, "hanging".
 
 Slide, or press Play (or the space bar). Tap a letter to follow it alone.
 
-Or press Read: a word in nastaliq, all in one colour. Read it, then tap to see it go back to plain.
+Or press Read: a word in Nastaliq, all in one colour. Read it, then tap to see it go back to plain.
 
 ## How it's made
 
-Not from the fonts' own glyphs. A nastaliq font cuts a word where it suits the font, which isn't where a reader sees one
+Not from the fonts' own glyphs. A Nastaliq font cuts a word where it suits the font, which isn't where a reader sees one
 letter end and the next begin. So:
 
 1. A run of joined letters is made one outline, in both fonts (`match/ink.py`).
 2. The points of both outlines are numbered in a picture (`match/number.py`), and matched **by eye**: this place on the
-   plain word is that place on the nastaliq one (`match/pins.py`, which says how they're written).
+   plain word is that place on the Nastaliq one (`match/pins.py`, which says how they're written).
 3. So is where each letter begins: where the line runs flat, so that all of the rise belongs to the letter that rises. A
    tooth has the shoulder to its right.
 4. Between two pins the outline is spaced evenly, and each point goes straight from its one place to the other,
@@ -52,7 +52,7 @@ By [Behdad Esfahbod](https://behdad.org/), made with Claude.
 The letters are from [Vazirmatn](https://github.com/rastikerdar/vazirmatn), by Saber Rastikerdar, and
 [IranNastaliq](https://github.com/farsi-fonts/fonts-irannastaliq), both under the SIL Open Font License (`OFL.txt`).
 
-Vazirmatn isn't a naskh, but a modern, simplified face: what's on screens in Iran, with a line that's straight, so that it's
+Vazirmatn isn't a Naskh, but a modern, simplified face: what's on screens in Iran, with a line that's straight, so that it's
 seen to hang. (The code in `match/` says "naskh" for it.)
 
 The code is under the MIT license (`LICENSE`).
