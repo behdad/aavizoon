@@ -37,7 +37,6 @@
   input { flex: 1; min-width: 60px; height: 28px; accent-color: var(--accent); }
   button { font: inherit; border: 0; border-radius: 8px; background: var(--accent); color: #fff; padding: 8px 16px; cursor: pointer; }
   button:hover { background: var(--dark); }
-  button.off { background: #f3dfdf; color: var(--dark); }
   button, input, svg { outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   main { flex: 1; min-height: 0; display: flex; }
   #stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -47,6 +46,8 @@
   #words { direction: rtl; flex: none; width: 236px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; overflow-y: auto; padding: 16px 24px 8px 4px; }
   #words button { flex: auto; background: #fff; color: var(--ink); padding: 3px 9px; font: 18px Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif; box-shadow: 0 1px 3px #0002; }
   #words .on { background: var(--dark); color: #fff; }
+  .ask { display: none; flex: 1; }
+  .reading .ask { display: block; } .reading :is(.bar > :not(.ask, #read), #plain, #words) { display: none; } .reading #stage, .reading path { cursor: pointer; }
   footer { padding: 4px 24px 12px; font-size: 14px; color: #777; }
   .source { white-space: nowrap; } .source svg { width: 16px; height: 16px; vertical-align: -3px; }
   @media (max-width: 700px), (max-height: 500px) {
@@ -63,14 +64,14 @@
   }
 </style>
 <header><h1>Aavizoon</h1><button id="help" tabindex="-1" title="?">What is this?</button><bdi class="fa">آویزون</bdi></header>
-<div class="bar"><span title="ساده">plain</span><input id="slider" type="range" min="0" max="1" step="0.002" value="0" tabindex="-1"><span title="نستعلیق">nastaliq</span><button id="play" tabindex="-1" title="Space">Play</button><button id="colours" tabindex="-1">Colours</button></div>
+<div class="bar"><span title="ساده">plain</span><input id="slider" type="range" min="0" max="1" step="0.002" value="0" tabindex="-1"><span title="نستعلیق">nastaliq</span><button id="play" tabindex="-1" title="Space">Play</button><span class="ask" id="ask"></span><button id="read" tabindex="-1">Read</button></div>
 <main><div id="stage"><svg id="plain"></svg><svg id="word"></svg></div><div id="words"></div></main>
 <footer>By <a href="https://behdad.org/">Behdad Esfahbod</a>, made with Claude. The letters are from <a href="https://github.com/rastikerdar/vazirmatn">Vazirmatn</a> and <a href="https://github.com/farsi-fonts/fonts-irannastaliq">IranNastaliq</a>. <a class="source" href="https://github.com/behdad/aavizoon" title="Aavizoon on GitHub"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source</a></footer>
 <dialog id="how"><h2>What is this?<span>×</span></h2>
 <p class="about"><bdi>آویزون</bdi>, <i>aavizoon</i>, is “hanging” in Persian, and nastaliq is hanging <i>naskh</i>. Here each letter of a plain word goes to its place in nastaliq, to see why it reads as it does.</p>
 <p><b>Slide</b> from plain to nastaliq, and back</p>
 <p><b>Tap a letter</b> to follow it alone, and again for all</p>
-<p><b>Colours</b> one for each letter, or none</p>
+<p><b>Read</b> a word in nastaliq, then tap to see it plain</p>
 <p class="keys"><b><kbd>Space</kbd></b> plays, and stops</p>
 <p class="keys"><b><kbd>←</kbd> <kbd>→</kbd></b> next word, and the one before</p>
 <p class="keys"><b><kbd>↑</kbd> <kbd>↓</kbd></b> the word above, or below</p>
@@ -81,7 +82,7 @@
 // nastaliq, and for a few how far out of the straight way they go in between.
 const $ = id => document.getElementById(id), GO = 2000, REST = 600;      // ms
 const IDLE = "#e6d8d8", PLAIN = "#333";
-let current, letters, plain, big, at = 0, alone = -1, colours = true, playing = false, since;
+let current, letters, plain, big, at = 0, alone = -1, playing = false, since, reading = "", deck = [];
 
 function outline(letter, t) {
   const bulge = 4 * t * (1 - t);
@@ -105,7 +106,7 @@ function box(ends, margin) {
 function fill(svg) {
   svg.replaceChildren(...letters.map((_, i) => {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.onclick = () => { alone = alone === i ? -1 : i; paint(); };
+    path.onclick = () => { if (reading) return; alone = alone === i ? -1 : i; paint(); };
     return path;
   }));
   return [...svg.children];
@@ -113,7 +114,7 @@ function fill(svg) {
 
 function paint() {
   for (const paths of [plain, big]) paths.forEach((path, i) => {
-    const colour = alone >= 0 && alone !== i ? IDLE : colours || alone === i ? letters[i].col : PLAIN;
+    const colour = reading === "asked" ? PLAIN : alone >= 0 && alone !== i ? IDLE : letters[i].col;
     path.setAttribute("fill", colour); path.setAttribute("stroke", colour);
   });
 }
@@ -130,6 +131,7 @@ function choose(n) {
   letters.forEach((letter, i) => plain[i].setAttribute("d", outline(letter, 0)));
   [...$("words").children].forEach((button, i) => button.classList.toggle("on", i === n));
   go(at); paint();
+  if (reading) return;      // the address would tell
   if (n || location.hash) history.replaceState(null, "", "#" + encodeURIComponent(WORDS[n][0]));
   $("words").children[n].scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -159,7 +161,25 @@ WORDS.forEach(([word], n) => {
 });
 $("slider").oninput = () => { play(false); go($("slider").value); };
 $("play").onclick = () => play(!playing);
-$("colours").onclick = () => { colours = !colours; $("colours").classList.toggle("off", !colours); paint(); };
+// Reading: a word in nastaliq, all in one colour, short ones first.  A tap shows what it is, as it goes back to plain, and the
+// next tap is the next word.
+function ask() {
+  if (!deck.length) deck = WORDS.map(([, letters], n) => [letters.length + Math.random(), n]).sort((a, b) => b[0] - a[0]).map(([, n]) => n);
+  reading = "asked"; $("ask").textContent = "Can you read it? Tap to see."; choose(deck.pop()); go(1);
+}
+function tell() {
+  reading = "told"; $("ask").textContent = "Tap for the next word."; paint(); const word = current; let start;
+  requestAnimationFrame(function back(now) {
+    if (reading !== "told" || current !== word) return;
+    start ??= now; go(Math.max(0, 1 - (now - start) / (.7 * GO))); if (at > 0) requestAnimationFrame(back);
+  });
+}
+const tap = () => reading === "asked" ? tell() : ask();
+function read(on) {
+  play(false); document.body.classList.toggle("reading", on); $("read").textContent = on ? "Done" : "Read"; deck = [];
+  if (on) ask(); else { reading = ""; choose(current); }
+}
+$("read").onclick = () => read(!reading); $("stage").onclick = () => { if (reading) tap(); };
 // The words go right to left: the left arrow is the next one, the right the one before.  Up and down go to the row above
 // or below, to the word nearest to straight that way.
 function arrow(key) {
@@ -178,6 +198,11 @@ addEventListener("keydown", event => {
   if (event.ctrlKey || event.altKey || event.metaKey) return;
   if ("?/؟".includes(event.key)) { event.preventDefault(); if (how.open) how.close(); else how.showModal(); }
   if (how.open) return;
+  if (reading) {
+    if (event.key === "Escape") read(false);
+    if (event.code === "Space" || event.key.startsWith("Arrow")) { event.preventDefault(); if (!event.repeat) tap(); }
+    return;
+  }
   if (event.code === "Space") { event.preventDefault(); if (!event.repeat) play(!playing); }
   if (event.key.startsWith("Arrow")) { event.preventDefault(); choose(arrow(event.key)); }
 });

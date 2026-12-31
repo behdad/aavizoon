@@ -9,6 +9,8 @@ The name: آویزون, *aavizoon*, is "hanging" in everyday Persian, and *nasta
 
 Slide, or press Play (or the space bar). Tap a letter to follow it alone.
 
+Or press Read: a word in nastaliq, all in one colour. Read it, then tap to see it go back to plain.
+
 ## How it's made
 
 Not from the fonts' own glyphs. A nastaliq font cuts a word where it suits the font, which isn't where a reader sees one
