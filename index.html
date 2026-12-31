@@ -127,7 +127,23 @@ WORDS.forEach(([word], n) => {
 $("slider").oninput = () => { play(false); go($("slider").value); };
 $("play").onclick = () => play(!playing);
 $("colours").onclick = () => { colours = !colours; $("colours").classList.toggle("off", !colours); paint(); };
-addEventListener("keydown", event => { if (event.code === "Space") { event.preventDefault(); if (!event.repeat) play(!playing); } });
+// The words go right to left: the left arrow is the next one, the right the one before.  Up and down go to the row above
+// or below, to the word nearest to straight that way.
+function arrow(key) {
+  const buttons = [...$("words").children], n = buttons.findIndex(button => button.classList.contains("on"));
+  if (key === "ArrowLeft") return Math.min(n + 1, buttons.length - 1);
+  if (key === "ArrowRight") return Math.max(n - 1, 0);
+  const middle = button => button.offsetLeft + button.offsetWidth / 2, here = buttons[n], down = key === "ArrowDown";
+  const rows = buttons.map(button => button.offsetTop).filter(top => down ? top > here.offsetTop : top < here.offsetTop);
+  if (!rows.length) return n;
+  const row = down ? Math.min(...rows) : Math.max(...rows), off = button => Math.abs(middle(button) - middle(here));
+  return buttons.indexOf(buttons.filter(button => button.offsetTop === row).reduce((a, b) => off(b) < off(a) ? b : a));
+}
+addEventListener("keydown", event => {
+  if (event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.code === "Space") { event.preventDefault(); if (!event.repeat) play(!playing); }
+  if (event.key.startsWith("Arrow")) { event.preventDefault(); choose(arrow(event.key)); }
+});
 addEventListener("keyup", event => { if (event.code === "Space") event.preventDefault(); });
 choose(WORDS.findIndex(([word]) => word === "نستعلیق"));
 </script>
