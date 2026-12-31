@@ -47,7 +47,9 @@ program, which often gets them wrong, and `words.py` says which: number them wit
 By [Behdad Esfahbod](https://behdad.org/), made with Claude.
 
 The letters are from [Vazirmatn](https://github.com/rastikerdar/vazirmatn), by Saber Rastikerdar, and
-[IranNastaliq](https://github.com/farsi-fonts/fonts-irannastaliq), both under the SIL Open Font License (`OFL.txt`). Vazirmatn isn't a naskh, but a modern, simplified
-face: what's on screens in Iran, with a line that's straight, so that it's seen to hang. (The code in `match/` says "naskh"
-for it.) The
-code is under the MIT license (`LICENSE`).
+[IranNastaliq](https://github.com/farsi-fonts/fonts-irannastaliq), both under the SIL Open Font License (`OFL.txt`).
+
+Vazirmatn isn't a naskh, but a modern, simplified face: what's on screens in Iran, with a line that's straight, so that it's
+seen to hang. (The code in `match/` says "naskh" for it.)
+
+The code is under the MIT license (`LICENSE`).
