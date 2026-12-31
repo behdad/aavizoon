@@ -105,6 +105,7 @@ function choose(n) {
   letters.forEach((letter, i) => plain[i].setAttribute("d", outline(letter, 0)));
   [...$("words").children].forEach((button, i) => button.classList.toggle("on", i === n));
   go(at); paint();
+  if (n || location.hash) history.replaceState(null, "", "#" + encodeURIComponent(WORDS[n][0]));
   $("words").children[n].scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
@@ -152,6 +153,13 @@ addEventListener("keydown", event => {
   if (event.key.startsWith("Arrow")) { event.preventDefault(); choose(arrow(event.key)); }
 });
 addEventListener("keyup", event => { if (event.code === "Space") event.preventDefault(); });
-choose(WORDS.findIndex(([word]) => word === "نستعلیق"));
+// The word is in the address too, to link to it.
+function visit() {
+  let word = ""; try { word = decodeURIComponent(location.hash.slice(1)); } catch {}
+  const n = WORDS.findIndex(entry => entry[0] === word);
+  if (n >= 0 && n !== current) choose(n); else if (current === undefined) choose(0);
+}
+addEventListener("hashchange", visit);
+visit();
 </script>
 </html>
