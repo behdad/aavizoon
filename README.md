@@ -19,12 +19,13 @@ letter end and the next begin. So:
    plain word is that place on the nastaliq one (`match/pins.py`, which says how they're written).
 3. So is where each letter begins: where the line runs flat, so that all of the rise belongs to the letter that rises. A
    tooth has the shoulder to its right.
-4. Between two pins the outline is spaced evenly, and each point goes straight from its one place to the other
-   (`match/eye.py`).
+4. Between two pins the outline is spaced evenly, and each point goes straight from its one place to the other,
+   or a little way round, where letters would cross (`match/eye.py`).
 5. The font kerns only some pairs of letters, so the pieces of a word are moved nearer, or apart, where they need it, as with
-   the رخ of درخت.  A dot that the font hides under another letter, as in نمک, is moved clear.
+   the رخ of درخت.  A dot that the font hides under another letter, as in نمک, is
+   moved clear, and dots that it has far under the word, as in چشم, are nearer.
 
-Only the dots, and the letters that stand alone, are matched by program (`match/auto.py`).
+Only the dots, and most letters that stand alone, are matched by program (`match/auto.py`).
 
 The page is `index.html` with `words.js`, and needs nothing else, but for the web fonts of its own text.
 

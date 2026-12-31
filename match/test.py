@@ -5,7 +5,7 @@ import sys
 from multiprocessing import Pool
 
 from ink import *
-from pins import E
+from pins import E, LIFT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORDS = json.loads(open(sys.argv[1] if len(sys.argv) > 1 else HERE + "/../words.js").read()[len("const WORDS = "):].rstrip().rstrip(";"))
@@ -41,6 +41,8 @@ def check(entry):
         for run in runs(word) if which == "q" else []:      # a dot that's been moved goes back
             k, *by = E.get("".join(word[k] for k in run), {}).get("dot", (0, 0, 0))
             if any(by): drawn[run[k]][-1] = drawn[run[k]][-1] - by
+            for k, up in LIFT.get(word + ":" + "".join(word[k] for k in run), LIFT.get("".join(word[k] for k in run), {})).items():
+                n = NDOTS[word[run[k]]]; drawn[run[k]][-n:] = [d - [0, up] for d in drawn[run[k]][-n:]]
         low = min(p[:, 1].min() for l in drawn.values() for p in l) - min(q[1] for k, cs in V.items() if isinstance(k, int) for c in cs for g in c for q in curve([g], 12))
         for group in groups:
             ink_ = [curve(c, 12)[:-1] - [0, -low] for k in group for c in V.get(k, [])]; mine = [drawn[k] for k in group]

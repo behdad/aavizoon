@@ -1,5 +1,5 @@
 """The first try, by program: which part of a plain letter becomes which part of the nastaliq one, by walking round both
-outlines together.  It still does the letters that stand alone, and the dots; joined ones are in pins.py, by eye."""
+outlines together.  It still does the dots, and most letters that stand alone; the rest are in pins.py, by eye."""
 import json, sys, numpy as np
 from ends import *
 from outl import curve, even, dot, size

@@ -2,7 +2,7 @@
 import sys
 
 from ink import *
-from pins import E
+from pins import E, LIFT
 
 # the word each was numbered in: the same shape elsewhere can start its numbers a point off
 SRC = {"تا": ("بابا", 0), "با": ("بابا", 0), "حو": ("خورشید", 0), "ثر": ("پروانه", 0), "یا": ("دریا", 2), "پر": ("پروانه", 0), "بر": ("پروانه", 0), "یز": ("پروانه", 0), "نه": ("پروانه", 3), "به": ("پروانه", 3), "هر": ("خواهر", 2), "سه": ("مدرسه", 2)}; CAN = {}
@@ -39,7 +39,7 @@ def run_by_eye(r, z, e, w):
     t = "".join(w[k] for k in r["letters"]); cs, cq = canon(t, "s", conts(r), w), canon(t, "q", conts(z), w); out = [[] for _ in r["letters"]]
     for x in e.get("pieces", [e]):
         a, b, at = lineup(cs, cq, x["pins"]); n = len(a); L = x.get("letters", range(len(r["letters"]))); K = len(L); cuts = [(at[str(u)], at[str(l)]) for u, l in x.get("cut", [])]; assert len(cuts) == K - 1, (t, "cuts"); rng = lambda i, j: np.arange(i, j + 1 if j >= i else j + 1 + n) % n; m = np.zeros((n, 2))
-        if "bend" in x: ks = sorted((at[k], v) for k, v in x["bend"].items()); m[:, 0] = np.interp(np.arange(n), [k for k, _ in ks], [v for _, v in ks], left=0, right=0)
+        if "bend" in x: ks = sorted((at[k], v) for k, v in x["bend"].items()); m = np.stack([np.interp(np.arange(n), [k for k, _ in ks], [(v if isinstance(v, tuple) else (v, 0))[a] for _, v in ks], left=0, right=0) for a in (0, 1)], 1)
         for k in range(K):
             lo_, hi_ = (cuts[k-1] if k else None), (cuts[k] if k < K - 1 else None)
             ix = np.r_[rng(lo_[0], hi_[0]), rng(hi_[1], lo_[1])] if lo_ and hi_ else rng(hi_[1], hi_[0]) if hi_ else rng(lo_[0], lo_[1]) if lo_ else np.arange(n)
@@ -79,8 +79,10 @@ def eyed(w):
             c = conts(r if x == "s" else z); v = NUM.get((t, x)); v = v or v; assert v is None or v == {k: len(p) for k, p in c.items()}, (w, t, x, {k: len(p) for k, p in c.items()})
         B = run_by_eye(r, z, e, w); dots = [d for k in r["letters"] if k in by for d in by[k][1]["parts"][len(by[k][1]["parts"]) - by[k][1]["nd"]:]]
         for p, q in dots:             # each dot to its own letter: the one whose plain body is over or under it
-            c = e["dots"][len([1 for d in dots if d[0][:, 0].mean() > p[:, 0].mean()])] if "dots" in e else min(range(len(B)), key=lambda k: (w[r["letters"][k]] not in DOTTED, abs((B[k][0][0][:, 0].min() + B[k][0][0][:, 0].max()) / 2 - p[:, 0].mean()))); B[c].append((p, q - [sh, 0]))
+            c = e["dots"][len([1 for d in dots if d[0][:, 0].mean() > p[:, 0].mean()])] if "dots" in e else min(range(len(B)), key=lambda k: (w[r["letters"][k]] not in DOTTED, abs((B[k][0][0][:, 0].min() + B[k][0][0][:, 0].max()) / 2 - p[:, 0].mean()))); B[c].append((p, q + [-sh, LIFT.get(f"{w}:{t}", LIFT.get(t, {})).get(c, 0)]))
         if "dot" in e: k, *by_ = e["dot"]; p, q = B[k][-1]; B[k][-1] = (p, q + by_)
+        for k, v in e.get("push", {}).items(): B[k] = [(x[0], x[1], (x[2] if len(x) > 2 else 0) + np.tile(np.array(v, float), (len(x[0]), 1))) for x in B[k]]
+        for k, v in e.get("dotpush", {}).items(): n = NDOTS[w[r["letters"][k]]]; B[k][-n:] = [(x[0], x[1], np.tile(np.array(v, float), (len(x[0]), 1))) for x in B[k][-n:]]
         out += [(k, w[k], b) for k, b in zip(r["letters"], B)]
     by = kern(w, out); out = [(k, c, [(p[0], p[1] + [by[k], 0], *p[2:]) for p in ps]) for k, c, ps in out]
     out = [dict(ch=c, col=COL[n % 8], parts=p) for n, (_, c, p) in enumerate(out)]
