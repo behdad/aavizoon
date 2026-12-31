@@ -2,13 +2,13 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hanging Naskh</title>
+<title>Aavizoon</title>
 <meta name="author" content="Behdad Esfahbod">
 <meta name="description" content="Persian words in plain naskh letters turn into nastaliq, letter by letter, to see why nastaliq reads as it does.">
-<meta property="og:title" content="Hanging Naskh">
+<meta property="og:title" content="Aavizoon">
 <meta property="og:description" content="Plain Persian letters turn into nastaliq, to see why it reads as it does.">
-<meta property="og:image" content="https://behdad.github.io/hanging-naskh/og-card.png">
-<meta property="og:url" content="https://behdad.github.io/hanging-naskh/">
+<meta property="og:image" content="https://behdad.github.io/aavizoon/og-card.png">
+<meta property="og:url" content="https://behdad.github.io/aavizoon/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --page: #fef7f7; --ink: #333; }
@@ -46,10 +46,10 @@
     #words { width: auto; flex-wrap: nowrap; overflow: auto hidden; padding: 6px 14px; } #words button { flex: none; font-size: 18px; }
   }
 </style>
-<header><h1>Hanging Naskh</h1>Nastaliq is <i>naskh</i> and <i>taʿliq</i>, “hanging”. See where each letter of the plain word goes. <span class="keys"><b>Space</b> plays, <b>arrows</b> change the word.</span></header>
+<header><h1>Aavizoon</h1><bdi>آویزون</bdi> is “hanging”, and nastaliq is hanging <i>naskh</i>. See where each letter of the plain word goes. <span class="keys"><b>Space</b> plays, <b>arrows</b> change the word.</span></header>
 <div class="bar"><span>naskh</span><input id="slider" type="range" min="0" max="1" step="0.002" value="0" tabindex="-1"><span>nastaliq</span><button id="play" tabindex="-1" title="Space">Play</button><button id="colours" tabindex="-1">Colours</button></div>
 <main><div id="stage"><svg id="plain"></svg><svg id="word"></svg></div><div id="words"></div></main>
-<footer>Tap a letter to follow it alone, and again for all. By <a href="https://behdad.org/">Behdad Esfahbod</a>, made with Claude. The letters are from <a href="https://github.com/rastikerdar/vazirmatn">Vazirmatn</a> and <a href="https://github.com/farsi-fonts/fonts-irannastaliq">IranNastaliq</a>. <a href="https://github.com/behdad/hanging-naskh">Source</a></footer>
+<footer>Tap a letter to follow it alone, and again for all. By <a href="https://behdad.org/">Behdad Esfahbod</a>, made with Claude. The letters are from <a href="https://github.com/rastikerdar/vazirmatn">Vazirmatn</a> and <a href="https://github.com/farsi-fonts/fonts-irannastaliq">IranNastaliq</a>. <a href="https://github.com/behdad/aavizoon">Source</a></footer>
 <script src="words.js?v=7aecf70e"></script>
 <script>
 // WORDS: [word, letters]; a letter has its colour, and its outlines, each as the points in naskh, those same points in

@@ -1,11 +1,11 @@
-# Hanging Naskh
+# Aavizoon
 
-**https://behdad.github.io/hanging-naskh/**
+**https://behdad.github.io/aavizoon/**
 
 Persian words in plain, flat naskh letters turn into nastaliq. Each letter keeps its colour on the way, for learners to see
 why nastaliq reads as it does: which part of the hanging word is the letter they know.
 
-The name: *nastaliq* is *naskh* and *taʿliq*, "hanging".
+The name: آویزون, *aavizoon*, is "hanging" in everyday Persian, and *nastaliq* is *naskh* and *taʿliq*, "hanging".
 
 Slide, or press Play (or the space bar). Tap a letter to follow it alone.
 
