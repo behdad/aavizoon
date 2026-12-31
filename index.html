@@ -52,7 +52,7 @@
 <script>
 // WORDS: [word, letters]; a letter has its colour, and its outlines, each as the points in naskh, those same points in
 // nastaliq, and for a few how far out of the straight way they go in between.
-const $ = id => document.getElementById(id), ROUND = 9000;
+const $ = id => document.getElementById(id), GO = 2000, REST = 600;      // ms
 const IDLE = "#e6d8d8", PLAIN = "#333";
 let letters, plain, big, at = 0, alone = -1, colours = true, playing = false, since;
 
@@ -106,13 +106,12 @@ function choose(n) {
   $("words").children[n].scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
-// There and back, with a rest at each end.  It goes on from where the slider is.
-const ease = x => x * x * (3 - 2 * x);
-const place = round => round < .1 ? 0 : round < .45 ? ease((round - .1) / .35) : round < .6 ? 1 : round < .95 ? 1 - ease((round - .6) / .35) : 0;
+// There and back at an even speed, with a rest at each end.  It goes on from where the slider is.
+const place = ms => ms < GO ? ms / GO : ms < GO + REST ? 1 : ms < 2 * GO + REST ? 1 - (ms - GO - REST) / GO : 0;
 function frame(now) {
   if (!playing) return;
-  if (since === undefined) { let round = .1; while (round < .45 && place(round) < at) round += .001; since = now - round * ROUND; }
-  go(place((now - since) / ROUND % 1));
+  since ??= now - (at < 1 ? at * GO : GO + REST);
+  go(place((now - since) % (2 * (GO + REST))));
   requestAnimationFrame(frame);
 }
 function play(on) {
