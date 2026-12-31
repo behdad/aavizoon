@@ -48,13 +48,13 @@
 <div class="bar"><span>naskh</span><input id="slider" type="range" min="0" max="1" step="0.002" value="0" tabindex="-1"><span>nastaliq</span><button id="play" tabindex="-1" title="Space">Play</button><button id="colours" tabindex="-1">Colours</button></div>
 <main><div id="stage"><svg id="plain"></svg><svg id="word"></svg></div><div id="words"></div></main>
 <footer>Tap a letter to follow it alone, and again for all. By <a href="https://behdad.org/">Behdad Esfahbod</a>, made with Claude. The letters are from <a href="https://github.com/rastikerdar/vazirmatn">Vazirmatn</a> and <a href="https://github.com/farsi-fonts/fonts-irannastaliq">IranNastaliq</a>. <a href="https://github.com/behdad/hanging-naskh">Source</a></footer>
-<script src="words.js?v=e450644a"></script>
+<script src="words.js?v=662cfc98"></script>
 <script>
 // WORDS: [word, letters]; a letter has its colour, and its outlines, each as the points in naskh, those same points in
 // nastaliq, and for a few how far out of the straight way they go in between.
 const $ = id => document.getElementById(id), GO = 2000, REST = 600;      // ms
 const IDLE = "#e6d8d8", PLAIN = "#333";
-let letters, plain, big, at = 0, alone = -1, colours = true, playing = false, since;
+let current, letters, plain, big, at = 0, alone = -1, colours = true, playing = false, since;
 
 function outline(letter, t) {
   const bulge = 4 * t * (1 - t);
@@ -97,7 +97,7 @@ function go(t) {
 }
 
 function choose(n) {
-  letters = WORDS[n][1]; alone = -1;
+  current = n; letters = WORDS[n][1]; alone = -1;
   $("plain").setAttribute("viewBox", box([0], 60)); $("word").setAttribute("viewBox", box([0, 1], 90));
   plain = fill($("plain")); big = fill($("word"));
   letters.forEach((letter, i) => plain[i].setAttribute("d", outline(letter, 0)));
@@ -106,12 +106,17 @@ function choose(n) {
   $("words").children[n].scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
-// There and back at an even speed, with a rest at each end.  It goes on from where the slider is.
-const place = ms => ms < GO ? ms / GO : ms < GO + REST ? 1 : ms < 2 * GO + REST ? 1 - (ms - GO - REST) / GO : 0;
+// There and back at an even speed, with a rest at each end, and on to the next word, unless a letter's being followed.  It
+// starts from where the slider is.
+const place = ms => ms < 0 ? 0 : ms < GO ? ms / GO : ms < GO + REST ? 1 : ms < 2 * GO + REST ? 1 - (ms - GO - REST) / GO : 0;
 function frame(now) {
   if (!playing) return;
   since ??= now - (at < 1 ? at * GO : GO + REST);
-  go(place((now - since) % (2 * (GO + REST))));
+  if (now - since > 2 * GO + 1.5 * REST) {
+    if (alone < 0) choose((current + 1) % WORDS.length);
+    since = now + REST;
+  }
+  go(place(now - since));
   requestAnimationFrame(frame);
 }
 function play(on) {
@@ -130,7 +135,7 @@ $("colours").onclick = () => { colours = !colours; $("colours").classList.toggle
 // The words go right to left: the left arrow is the next one, the right the one before.  Up and down go to the row above
 // or below, to the word nearest to straight that way.
 function arrow(key) {
-  const buttons = [...$("words").children], n = buttons.findIndex(button => button.classList.contains("on"));
+  const buttons = [...$("words").children], n = current;
   if (key === "ArrowLeft") return Math.min(n + 1, buttons.length - 1);
   if (key === "ArrowRight") return Math.max(n - 1, 0);
   const middle = button => button.offsetLeft + button.offsetWidth / 2, here = buttons[n], down = key === "ArrowDown";

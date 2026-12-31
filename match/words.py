@@ -15,7 +15,7 @@ if __name__ == "__main__":
         if not d: sys.exit(f"{w}  FAILED  {note}")
         if note: print(w, "matched by program, not by eye:", *note)
     old = dict(json.load(open(HERE + "/nastaliq.json")))      # as it was approved
-    R = sorted([[w, old[w] if w in KEEP else d] for w, d, _ in R], key=lambda x: (x[0] != "نسخ", len(x[1])))      # short to long, from naskh to nastaliq
+    R = sorted([[w, old[w] if w in KEEP else d] for w, d, _ in R], key=lambda x: len(x[1]))      # short to long
     text = "const WORDS = " + json.dumps(R, ensure_ascii=False, separators=(",", ":")) + ";\n"
     open(HERE + "/../words.js", "w").write(text); print(len(R), "words")
     page = open(HERE + "/../index.html").read(); v = hashlib.sha256(text.encode()).hexdigest()[:8]      # not to get old words from a cache
