@@ -1,0 +1,49 @@
+# Hanging Naskh
+
+**https://behdad.github.io/hanging-naskh/**
+
+Persian words in plain, flat naskh letters turn into nastaliq. Each letter keeps its colour on the way, for learners to see
+why nastaliq reads as it does: which part of the hanging word is the letter they know.
+
+The name: *nastaliq* is *naskh* and *taʿliq*, "hanging".
+
+Slide, or press Play (or the space bar). Tap a letter to follow it alone.
+
+## How it's made
+
+Not from the fonts' own glyphs. A nastaliq font cuts a word where it suits the font, which isn't where a reader sees one
+letter end and the next begin. So:
+
+1. A run of joined letters is made one outline, in both fonts (`match/ink.py`).
+2. The points of both outlines are numbered in a picture (`match/number.py`), and matched **by eye**: this place on the
+   plain word is that place on the nastaliq one (`match/pins.py`, which says how they're written).
+3. So is where each letter begins: where the line runs flat, so that all of the rise belongs to the letter that rises. A
+   tooth has the shoulder to its right.
+4. Between two pins the outline is spaced evenly, and each point goes straight from its one place to the other
+   (`match/eye.py`).
+
+Only the dots, and the letters that stand alone, are matched by program (`match/auto.py`).
+
+The page is `index.html` with `words.js`, and needs nothing else.
+
+## To build the words again
+
+Python with numpy, fontTools and skia-pathops, and HarfBuzz's `hb-shape`. Put the two fonts in `match/fonts/`:
+[`Vazirmatn[wght].ttf`](https://github.com/google/fonts/tree/main/ofl/vazirmatn) and
+[`IranNastaliq.ttf`](https://github.com/farsi-fonts/fonts-irannastaliq). Then:
+
+    cd match
+    python words.py     # makes ../words.js
+    python test.py      # at both ends each word has to be the font's own ink
+
+To add a word, put it in `words.py`. Where its letters join in a way that isn't in `pins.py` yet, they're matched by
+program, which often gets them wrong, and `words.py` says which: number them with `python number.py WORD` (this needs
+`rsvg-convert`), and pin them.
+
+## Credits
+
+By [Behdad Esfahbod](https://behdad.org/), made with Claude.
+
+The letters are from [Vazirmatn](https://github.com/rastikerdar/vazirmatn), by Saber Rastikerdar, and
+[IranNastaliq](https://github.com/farsi-fonts/fonts-irannastaliq), both under the SIL Open Font License (`OFL.txt`). The
+code is under the MIT license (`LICENSE`).

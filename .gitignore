@@ -1,0 +1,4 @@
+__pycache__/
+match/fonts/
+match/*.png
+match/*.svg
