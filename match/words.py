@@ -3,7 +3,8 @@ import hashlib, json, re, sys
 from eye import *
 from multiprocessing import Pool
 WORDS = "نسخ سلام کار نمک زمین شمع عکس نستعلیق آب بابا آبی دریا خورشید صبح شب ماه ستاره گل درخت گربه ماهی پروانه مادر پدر خواهر برادر دوست مدرسه کتاب مشق توپ چشم قصه هفته لبخند بچه‌ها نیست زرد ذرت باغ حوض خط ظرف تاج ثریا اژدها".split() + ["مهربان"]
-STRETCHED = "پـدر بـابا شمـع قصـه عکـس عسـل خـانه مـدرسـه".split()      # with ـ after the letter
+# With ـ after the letter.  Only where calligraphers stretch one: س and ش best, or before a last ه; never a first ب, or before ا or ع.
+STRETCHED = "قصـه عکـس عسـل کاسـه مدرسـه".split()
 def one(w):
     try:
         L = eyed(w); f = lambda p: [round(float(v)) for v in p.ravel()]
