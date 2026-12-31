@@ -21,6 +21,8 @@ letter end and the next begin. So:
    tooth has the shoulder to its right.
 4. Between two pins the outline is spaced evenly, and each point goes straight from its one place to the other
    (`match/eye.py`).
+5. The font kerns only some pairs of letters, so the pieces of a word are moved nearer, or apart, where they need it, as with
+   the رخ of درخت.
 
 Only the dots, and the letters that stand alone, are matched by program (`match/auto.py`).
 

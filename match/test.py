@@ -1,4 +1,5 @@
-"""At both ends each word has to be the font's own ink: nothing missing, nothing more, nothing out of place."""
+"""At both ends each word has to be the font's own ink: nothing missing, nothing more, nothing out of place
+(but nastaliq's pieces are kerned)."""
 import json
 import sys
 from multiprocessing import Pool
@@ -30,16 +31,20 @@ def thick(wrong):
 
 
 def check(entry):
-    word, letters = entry; found = []
+    word, letters = entry; found = []; place = [k for k, c in enumerate(word) if c not in " \u200c"]; assert len(place) == len(letters)
     for end, which in enumerate("sq"):
-        V = setw(word, which); ink_ = [curve(c, 12)[:-1] for k, cs in V.items() if isinstance(k, int) for c in cs]
-        drawn = [[np.array(p[end], float).reshape(-1, 2) for p in l["parts"]] for l in letters]
-        A, B = np.concatenate(ink_), np.concatenate([p for l in drawn for p in l]); mv = A.min(0) - B.min(0); drawn = [[p + mv for p in l] for l in drawn]
-        lo, hi = A.min(0) - 40, A.max(0) + 40; xs, ys = np.arange(lo[0], hi[0], CELL), np.arange(lo[1], hi[1], CELL)
-        size = np.abs(np.ptp(A, 0) - np.ptp(B, 0)).max()
-        a = filled(ink_, xs, ys); b = np.any([filled(l, xs, ys) for l in drawn], 0)
-        miss, more = thick(a & ~b), thick(b & ~a)
-        if size > OFF or miss > SPECK or more > SPECK: found.append(f"{'naskh' if which == 's' else 'nastaliq'}: size off by {size:.0f}, {miss} cells missing, {more} too many")
+        V = setw(word, which); drawn = {k: [np.array(p[end], float).reshape(-1, 2) for p in l["parts"]] for k, l in zip(place, letters)}; groups = []
+        for run in runs(word):      # nastaliq is kerned, so a piece at a time; two letters the font draws as one glyph are one piece
+            if which == "q" and any(k in V for k in run) or not groups: groups.append(list(run))
+            else: groups[-1] += run
+        low = min(p[:, 1].min() for l in drawn.values() for p in l) - min(q[1] for k, cs in V.items() if isinstance(k, int) for c in cs for g in c for q in curve([g], 12))
+        for group in groups:
+            ink_ = [curve(c, 12)[:-1] - [0, -low] for k in group for c in V.get(k, [])]; mine = [drawn[k] for k in group]
+            A, B = np.concatenate(ink_), np.concatenate([p for l in mine for p in l]); mv = [A[:, 0].min() - B[:, 0].min(), 0]; mine = [[p + mv for p in l] for l in mine]
+            lo, hi = A.min(0) - 40, A.max(0) + 40; xs, ys = np.arange(lo[0], hi[0], CELL), np.arange(lo[1], hi[1], CELL)
+            size = max(np.abs(np.ptp(A, 0) - np.ptp(B, 0)).max(), abs(A[:, 1].min() - B[:, 1].min()))
+            a = filled(ink_, xs, ys); b = np.any([filled(l, xs, ys) for l in mine], 0); miss, more = thick(a & ~b), thick(b & ~a)
+            if size > OFF or miss > SPECK or more > SPECK: found.append(f"{'naskh' if which == 's' else 'nastaliq'} {''.join(word[k] for k in group)}: size or height off by {size:.0f}, {miss} cells missing, {more} too many")
     return word, found
 
 

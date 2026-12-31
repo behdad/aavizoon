@@ -2,7 +2,7 @@
 import hashlib, json, re, sys
 from eye import *
 from multiprocessing import Pool
-WORDS = "نستعلیق آب بابا آبی دریا خورشید صبح شب ماه ستاره گل درخت گربه ماهی پروانه مادر پدر خواهر برادر دوست مدرسه کتاب مشق توپ چشم قصه هفته لبخند بچه‌ها نیست زرد ذرت باغ حوض خط ظرف تاج ثریا اژدها".split() + ["مهربان"]
+WORDS = "نسخ نستعلیق آب بابا آبی دریا خورشید صبح شب ماه ستاره گل درخت گربه ماهی پروانه مادر پدر خواهر برادر دوست مدرسه کتاب مشق توپ چشم قصه هفته لبخند بچه‌ها نیست زرد ذرت باغ حوض خط ظرف تاج ثریا اژدها".split() + ["مهربان"]
 def one(w):
     try:
         L = eyed(w); f = lambda p: [round(float(v)) for v in p.ravel()]
@@ -15,7 +15,7 @@ if __name__ == "__main__":
         if not d: sys.exit(f"{w}  FAILED  {note}")
         if note: print(w, "matched by program, not by eye:", *note)
     old = dict(json.load(open(HERE + "/nastaliq.json")))      # as it was approved
-    R = sorted([[w, old[w] if w in KEEP else d] for w, d, _ in R], key=lambda x: len(x[1]))      # short to long
+    R = sorted([[w, old[w] if w in KEEP else d] for w, d, _ in R], key=lambda x: (x[0] != "نسخ", len(x[1])))      # short to long, from naskh to nastaliq
     text = "const WORDS = " + json.dumps(R, ensure_ascii=False, separators=(",", ":")) + ";\n"
     open(HERE + "/../words.js", "w").write(text); print(len(R), "words")
     page = open(HERE + "/../index.html").read(); v = hashlib.sha256(text.encode()).hexdigest()[:8]      # not to get old words from a cache

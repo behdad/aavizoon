@@ -48,6 +48,21 @@ def run_by_eye(r, z, e, w):
     for x, y, k, pins in e.get("hole", []): u, v, _ = lineup({"": cs[x]}, {"": cq[y]}, pins); out[k].append((u[::-1], v[::-1]))
     for x, y, k, pins in e.get("extra", []): out[k].append(lineup({"": cs[x]}, {"": cq[y]}, pins)[:2])
     return out
+WIDE, TIGHT = 240, 70      # the least and the most room between two pieces of a word, in nastaliq
+def kern(w, out):
+    """How far to move each letter of the nastaliq word: the font kerns only some of its pairs (not the رخ of درخت), so a piece
+    that's left far behind goes nearer to those before it, over or under them, and one that touches them, off."""
+    line = lambda k: np.concatenate([even(np.vstack([p[1], p[1][:1]]), max(24, round(size(p[1]) / 12))) for i, _, ps in out if i == k for p in ps]); by = {}; done = None; at = 0
+    for run in runs(w):
+        B = np.concatenate([line(k) for k in run]) + [at, 0]
+        if done is not None:
+            gap = lambda x: min(np.hypot(*np.moveaxis(done[i:i + 200, None] - (B + [x, 0])[None], 2, 0)).min() for i in range(0, len(done), 200))
+            x = 0; g = gap(0)
+            while g > WIDE and x < 600: x += max(4, (g - WIDE) / 2); g = gap(x)
+            while g < TIGHT and -400 < x <= 0: x -= 4; g = gap(x)
+            at += x; B = B + [x, 0]
+        done = B if done is None else np.concatenate([done, B]); by.update({k: at for k in run})
+    return by
 def eyed(w):
     """The word's letters as word() gives them, with the runs in E matched by eye."""
     S, Q = ink(w, "s"), ink(w, "q"); L, sh = word(w); out = []; by = {}; i = 0
@@ -66,6 +81,7 @@ def eyed(w):
         for p, q in dots:             # each dot to its own letter: the one whose plain body is over or under it
             c = e["dots"][len([1 for d in dots if d[0][:, 0].mean() > p[:, 0].mean()])] if "dots" in e else min(range(len(B)), key=lambda k: (w[r["letters"][k]] not in DOTTED, abs((B[k][0][0][:, 0].min() + B[k][0][0][:, 0].max()) / 2 - p[:, 0].mean()))); B[c].append((p, q - [sh, 0]))
         out += [(k, w[k], b) for k, b in zip(r["letters"], B)]
+    by = kern(w, out); out = [(k, c, [(p[0], p[1] + [by[k], 0], *p[2:]) for p in ps]) for k, c, ps in out]
     out = [dict(ch=c, col=COL[n % 8], parts=p) for n, (_, c, p) in enumerate(out)]
     A = np.concatenate([p[0] for l in out for p in l["parts"]]); B = np.concatenate([p[1] for l in out for p in l["parts"]]); s = (A[:, 0].max() + A[:, 0].min() - B[:, 0].max() - B[:, 0].min()) / 2
     for l in out: l["parts"] = [(p[0], p[1] + [s, 0], *p[2:]) for p in l["parts"]]
