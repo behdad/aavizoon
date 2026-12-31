@@ -80,6 +80,7 @@ def eyed(w):
         B = run_by_eye(r, z, e, w); dots = [d for k in r["letters"] if k in by for d in by[k][1]["parts"][len(by[k][1]["parts"]) - by[k][1]["nd"]:]]
         for p, q in dots:             # each dot to its own letter: the one whose plain body is over or under it
             c = e["dots"][len([1 for d in dots if d[0][:, 0].mean() > p[:, 0].mean()])] if "dots" in e else min(range(len(B)), key=lambda k: (w[r["letters"][k]] not in DOTTED, abs((B[k][0][0][:, 0].min() + B[k][0][0][:, 0].max()) / 2 - p[:, 0].mean()))); B[c].append((p, q - [sh, 0]))
+        if "dot" in e: k, *by_ = e["dot"]; p, q = B[k][-1]; B[k][-1] = (p, q + by_)
         out += [(k, w[k], b) for k, b in zip(r["letters"], B)]
     by = kern(w, out); out = [(k, c, [(p[0], p[1] + [by[k], 0], *p[2:]) for p in ps]) for k, c, ps in out]
     out = [dict(ch=c, col=COL[n % 8], parts=p) for n, (_, c, p) in enumerate(out)]

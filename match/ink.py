@@ -3,6 +3,7 @@ to match by eye."""
 import sys
 from auto import *
 RJ = set("اأإآدذرزژوؤةء \u200c")
+NDOTS = {**dict.fromkeys("بجخذزضظغفن", 1), **dict.fromkeys("تقی", 2), **dict.fromkeys("پثچژش", 3)}
 def runs(w):
     r, cur = [], []
     for i, c in enumerate(w):
@@ -20,6 +21,9 @@ def ink(w, which):
         def dotty(c):
             p = curve(c, 10)[:-1]; wd, h = np.maximum(np.ptp(p, 0), 1); A = abs(outl.area(p)); return outl.isdot(c, D) if q else len(c) == 4 and .6 < wd / h < 1.6 and .4 < A / (wd * h) < .6
         dots = [c for c in cs if dotty(c)]; body = [c for c in cs if not dotty(c)]
+        while body and len(dots) > sum(NDOTS.get(w[k], 0) for k in run):      # a hole, or a small letter, the size of a dot: it's in the body, or touches it
+            B = np.concatenate([curve(c, 10)[:-1] for c in body]); far = lambda c: min(np.hypot(*(B - p).T).min() for p in curve(c, 10)[:-1]) if not inside(curve(c, 10)[:-1][::3], [curve(b, 10)[:-1] for b in body if len(b) and abs(outl.area(curve(b, 10)[:-1])) > abs(outl.area(curve(c, 10)[:-1]))]).mean() > .9 else -1
+            i = min(range(len(dots)), key=lambda i: far(dots[i])); body.append(dots.pop(i))
         one = join([[tuple((round(x), round(y)) for x, y in g) for g in c] for c in body]) if body else []; P = [curve(c, 16)[:-1] for c in one]; P = [p for p in P if abs(outl.area(p)) > 400]
         hole = lambda i: any(j != i and abs(outl.area(o)) > abs(outl.area(P[i])) and inside(P[i][::3], [o]).mean() > .9 for j, o in enumerate(P))
         st = lambda p: np.roll(p, -int(np.argmax(p[:, 0] + .2 * p[:, 1])), 0)

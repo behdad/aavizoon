@@ -15,14 +15,14 @@ def near(P, polys, d):
     for C in polys: r |= np.sqrt(((P[:, None] - C[None]) ** 2).sum(2)).min(1) < d
     return r
 def ccw(P): return P if outl.area(P) > 0 else P[::-1]
-def parts(cs, q):
+def parts(cs, q, dots):
     """A letter's contours: bodies, holes, dots."""
     cs = [c for x in cs for c in (outl.split(x, D) if q else [x])]; polys = [curve(c, 10)[:-1] for c in cs]; B, H, T = [], [], []
     for i, (c, p) in enumerate(zip(cs, polys)):
         w, h = np.maximum(np.ptp(p, 0), 1); A = abs(outl.area(p))
         if A < 200: continue
         if any(j != i and abs(outl.area(o)) > A and np.sign(outl.area(o)) != np.sign(outl.area(p)) and inside(p[::3], [o]).mean() > .9 for j, o in enumerate(polys)): H.append(ccw(p))
-        elif (outl.isdot(c, D) if q else len(c) == 4 and .6 < w / h < 1.6 and .4 < A / (w * h) < .6): T.append(c)
+        elif c in dots: T.append(c)
         else: B.append((c, ccw(p)))
     if not q:   # a lengthening piece is part of the letter it's on
         ext = [x for x in B if len(x[0]) == 4 and len(B) > 1 and abs(abs(outl.area(x[1])) - np.prod(np.ptp(x[1], 0))) < 1]
@@ -119,13 +119,14 @@ def shoulder(A, B, reach=1000, d=7):
     return P[l], P[rest]
 def lines(P): return [(tuple(a), tuple(b)) for a, b in zip(P, np.roll(P, -1, 0)) if tuple(a) != tuple(b)]
 def word(w):
+    from ink import ink      # (which needs this file)
     Q, Z = setw(w, "q"), setw(w, "s"); keys = [k for k in Z if isinstance(k, int)]; kq = sorted(k for k in Q if isinstance(k, int)); keys.sort()
     for k in [k for k in keys if k not in kq]:      # one shape in the nastaliq for two letters: the plain two as one
         to = max(x for x in kq if x < k); bump = lambda c: [tuple((x + (2 if x == mx else 0), y) for x, y in g) for g in c]
         Z[to] = Z[to] + Z.pop(k)
         mx = max(p[0] for c in Z[to] for g in c for p in g); big = [c for c in Z[to] if not (len(c) == 4 and abs(outl.area(curve(c)[:-1])) < 60000)]; Z[to] = join([[tuple((round(x), round(y)) for x, y in g) for g in c] for c in big]) + [c for c in Z[to] if c not in big]
     for k in [k for k in kq if k not in keys]: raise ValueError((w, "a shape in the nastaliq with no letter", k))
-    keys = [k for k in keys if k in kq]; R = set("اأإآدذرزژوؤةء \u200c"); pz, pq = {k: parts(Z[k], 0) for k in keys}, {k: parts(Q[k], 1) for k in keys}; out = []; log = []
+    keys = [k for k in keys if k in kq]; R = set("اأإآدذرزژوؤةء \u200c"); ds, dq = ([c for r in ink(w, v) for c in r["dots"]] for v in "sq"); pz, pq = {k: parts(Z[k], 0, ds) for k in keys}, {k: parts(Q[k], 1, dq) for k in keys}; out = []; log = []
     for a, b in zip(keys, keys[1:]):       # a tooth's own shoulder, back to it
         if b != a + 1 or w[a] in R or w[b] not in "بپتثنیئ" or b + 1 not in keys: continue      # (a last ت or ن has its own, where its bowl starts)
         for i, A in enumerate(pq[a][0]):
