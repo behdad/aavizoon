@@ -7,4 +7,4 @@ for n, word in enumerate(sys.argv[1:]):
     for which in "sq":
         for i, run in enumerate(ink(word, which)):
             if run["out"]:
-                print(word, run["text"], draw(f"{n}-{i}-{'naskh' if which == 's' else 'nastaliq'}", [run], max(len(run["out"][0]) // 75, 6)))
+                print(word, "".join(word[k] for k in run["letters"]), draw(f"{n}-{i}-{'naskh' if which == 's' else 'nastaliq'}", [run], max(len(run["out"][0]) // 75, 6)))

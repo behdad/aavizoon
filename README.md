@@ -19,14 +19,9 @@ letter end and the next begin. So:
    plain word is that place on the nastaliq one (`match/pins.py`, which says how they're written).
 3. So is where each letter begins: where the line runs flat, so that all of the rise belongs to the letter that rises. A
    tooth has the shoulder to its right.
-4. In the second tab a letter is stretched, with the long stroke, *keshide* (type `ـ` after it, in either font). The stroke
-   belongs to that letter as far as where it's flattest; but a stretched س can be all stroke, and its teeth go into it.
-   The font stretches more than a calligrapher would, so the words follow the rules noted in
-   [raqim-kashida](https://github.com/aliftype/raqim-kashida/blob/main/data/arabic-nastaliq.pat): س and ش are the ones to
-   stretch, and a first ب never is, as it would read as a س.
-5. Between two pins the outline is spaced evenly, and each point goes straight from its one place to the other
+4. Between two pins the outline is spaced evenly, and each point goes straight from its one place to the other
    (`match/eye.py`).
-6. The font kerns only some pairs of letters, so the pieces of a word are moved nearer, or apart, where they need it, as with
+5. The font kerns only some pairs of letters, so the pieces of a word are moved nearer, or apart, where they need it, as with
    the رخ of درخت.  A dot that the font hides under another letter, as in نمک, is moved clear.
 
 Only the dots, and the letters that stand alone, are matched by program (`match/auto.py`).

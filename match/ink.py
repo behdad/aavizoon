@@ -10,7 +10,6 @@ def runs(w):
         if c in " \u200c": 
             if cur: r.append(cur); cur = []
             continue
-        if c == "ـ": continue      # a stretch of the line: it goes with the letter before it
         cur.append(i)
         if c in RJ: r.append(cur); cur = []
     return r + ([cur] if cur else [])
@@ -18,7 +17,7 @@ def ink(w, which):
     """For each run: its bodies joined (outlines, holes), and its dots."""
     V = setw(w, which); q = which == "q"; ks = sorted(k for k in V if isinstance(k, int)); out = []
     for run in runs(w):
-        cs = [c for k in ks if k in run or w[k] == "ـ" and k - 1 in run for c in V[k]]; cs = [c for x in cs for c in (outl.split(x, D) if q else [x])]
+        cs = [c for k in ks if k in run for c in V[k]]; cs = [c for x in cs for c in (outl.split(x, D) if q else [x])]
         def dotty(c):
             p = curve(c, 10)[:-1]; wd, h = np.maximum(np.ptp(p, 0), 1); A = abs(outl.area(p)); return outl.isdot(c, D) if q else len(c) == 4 and .6 < wd / h < 1.6 and .4 < A / (wd * h) < .6
         dots = [c for c in cs if dotty(c)]; body = [c for c in cs if not dotty(c)]
@@ -29,7 +28,7 @@ def ink(w, which):
         hole = lambda i: any(j != i and abs(outl.area(o)) > abs(outl.area(P[i])) and inside(P[i][::3], [o]).mean() > .9 for j, o in enumerate(P))
         st = lambda p: np.roll(p, -int(np.argmax(p[:, 0] + .2 * p[:, 1])), 0)
         full = lambda p, s=6: even(np.vstack([st(ccw(p)), st(ccw(p))[:1]]), max(24, round(size(np.vstack([p, p[:1]])) / s)))
-        out.append(dict(letters=run, text=w[run[0]:run[-1] + 1], out=sorted([full(p) for i, p in enumerate(P) if not hole(i)], key=lambda p: -abs(outl.area(p))), holes=sorted([full(p) for i, p in enumerate(P) if hole(i)], key=lambda p: -abs(outl.area(p))), dots=dots))
+        out.append(dict(letters=run, out=sorted([full(p) for i, p in enumerate(P) if not hole(i)], key=lambda p: -abs(outl.area(p))), holes=sorted([full(p) for i, p in enumerate(P) if hole(i)], key=lambda p: -abs(outl.area(p))), dots=dots))
     return out
 def draw(name, R, every=9, px=1900):
     A = np.concatenate([p for r in R for p in r["out"]]); lo, hi = A.min(0), A.max(0); s = min(px / (hi[0] - lo[0]), 1500 / (hi[1] - lo[1])); T = lambda p: ((p - lo) * [1, -1] + [0, (hi - lo)[1]]) * s + 50; g = []

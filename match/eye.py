@@ -36,7 +36,7 @@ def lineup(S, Q, pins, step=11):
         s, q = seg(S, a, c, js), seg(Q, b, e, jq); n = max(2, round(max(L(s), L(q)) / step)); at.append(sum(map(len, A))); A.append(ev(s, n)); B.append(ev(q, n))
     return np.concatenate(A), np.concatenate(B), {x.split("=")[0]: k for x, k in zip(pins.split(), at)}
 def run_by_eye(r, z, e, w):
-    t = r["text"]; cs, cq = canon(t, "s", conts(r), w), canon(t, "q", conts(z), w); out = [[] for _ in r["letters"]]
+    t = "".join(w[k] for k in r["letters"]); cs, cq = canon(t, "s", conts(r), w), canon(t, "q", conts(z), w); out = [[] for _ in r["letters"]]
     for x in e.get("pieces", [e]):
         a, b, at = lineup(cs, cq, x["pins"]); n = len(a); L = x.get("letters", range(len(r["letters"]))); K = len(L); cuts = [(at[str(u)], at[str(l)]) for u, l in x.get("cut", [])]; assert len(cuts) == K - 1, (t, "cuts"); rng = lambda i, j: np.arange(i, j + 1 if j >= i else j + 1 + n) % n; m = np.zeros((n, 2))
         if "bend" in x: ks = sorted((at[k], v) for k, v in x["bend"].items()); m[:, 0] = np.interp(np.arange(n), [k for k, _ in ks], [v for _, v in ks], left=0, right=0)
@@ -72,7 +72,7 @@ def eyed(w):
         (k0, k1), l = by[k]; nb = len(l["parts"]) - l["nd"]; ps, ds = l["parts"][:nb], l["parts"][nb:]; assert nb == 2 and sum(w[k] in DOTTED for k in (k0, k1)) == bool(ds), (w, nb, len(ds))
         for k, p in zip((k0, k1), sorted(ps, key=lambda p: -p[0][:, 0].mean())): d = ds if w[k] in DOTTED else []; by[k] = ([k], dict(l, ch=w[k], parts=[p, *d], nd=len(d)))
     for r, z in zip(S, Q):
-        t = r["text"]; e = E.get(t)
+        t = "".join(w[k] for k in r["letters"]); e = E.get(t)
         if not e or w in KEEP:
             out += [(k, l["ch"], [(p, q - [sh, 0]) for p, q in l["parts"]]) for k, (_, l) in sorted(by.items()) if k in r["letters"]]; continue
         for x in "s", "q": 
