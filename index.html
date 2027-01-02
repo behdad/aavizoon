@@ -38,7 +38,7 @@
   input { direction: rtl; flex: 1; min-width: 60px; height: 28px; accent-color: var(--accent); }
   button { font: inherit; border: 0; border-radius: 8px; background: var(--accent); color: #fff; padding: 8px 16px; cursor: pointer; }
   button:hover { background: var(--dark); }
-  button, input, svg { outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button, input, svg, #stage { outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   main { flex: 1; min-height: 0; display: flex; }
   #stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   #plain { flex: none; height: 17vh; margin: 18px 24px 0; }
@@ -81,6 +81,7 @@
 <p class="about"><bdi>آویزون</bdi>, <i>aavizoon</i>, is “hanging” in Persian, and Nastaliq is hanging Naskh. Here each letter of a plain word goes to its place in Nastaliq, to see why it reads as it does.</p>
 <p><b>Slide</b> from plain to Nastaliq, and back</p>
 <p><b>Tap a letter</b> to follow it alone, and again for all</p>
+<p><b>Tap elsewhere</b> to play, and to stop</p>
 <p><b>Read</b> a word in Nastaliq, then tap to see it plain</p>
 <p class="keys"><b><kbd>Space</kbd></b> plays, and stops</p>
 <p class="keys"><b><kbd>←</kbd> <kbd>→</kbd></b> next word, and the one before</p>
@@ -239,7 +240,9 @@ function read(on) {
   play(false); document.body.classList.toggle("reading", on); $("read").textContent = on ? "Done" : "Read"; deck = [];
   if (on) ask(); else { reading = ""; choose(current); }
 }
-$("read").onclick = () => read(!reading); $("stage").onclick = () => { if (reading) tap(); };
+$("read").onclick = () => read(!reading);
+// A tap on a letter follows it, and one anywhere beside them plays, or stops.
+$("stage").onclick = ({ target }) => { if (reading) tap(); else if (!target.closest("path")) play(!playing); };
 // The words go right to left: the left arrow is the next one, the right the one before.  Up and down go to the row above
 // or below, to the word nearest to straight that way.
 function arrow(key) {
