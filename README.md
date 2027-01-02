@@ -31,6 +31,9 @@ Only the dots, and most letters that stand alone, are matched by program (`match
 
 The page is `index.html` with `words.js`, and needs nothing else, but for the web fonts of its own text.
 
+Once visited, it works offline too, and can be installed from the browser's menu (`sw.js`, `manifest.webmanifest`). Each file's
+address in `index.html` ends with the start of its SHA-256, to be changed with the file; `words.py` does it for `words.js`.
+
 ## To build the words again
 
 Python with numpy, fontTools and skia-pathops, and HarfBuzz's `hb-shape`. Put the two fonts in `match/fonts/`:
