@@ -40,16 +40,16 @@
   button:hover { background: var(--dark); }
   button, input, svg, #stage { outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   main { flex: 1; min-height: 0; display: flex; }
-  #stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  #stage { cursor: pointer; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   #plain { flex: none; height: 17vh; margin: 18px 24px 0; }
   #word { flex: 1; min-height: 0; margin: 6px 24px 14px; }
   line { stroke: #dcb8b8; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
-  #stage path { cursor: pointer; stroke-width: 5; transition: fill .25s, stroke .25s; }
+  #stage path { stroke-width: 5; transition: fill .25s, stroke .25s; }
   #words { direction: rtl; flex: none; width: 236px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; overflow-y: auto; padding: 16px 24px 8px 4px; }
   #words button { flex: auto; background: #fff; color: var(--ink); padding: 3px 9px; font: 18px Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif; box-shadow: 0 1px 3px #0002; }
   #words .on { background: var(--dark); color: #fff; }
   .ask { display: none; flex: 1; }
-  .reading .ask { display: block; } .reading :is(.bar > :not(.ask, #read), #plain, #words) { display: none; } .reading #stage, .reading path { cursor: pointer; }
+  .reading .ask { display: block; } .reading :is(.bar > :not(.ask, #read), #plain, #words) { display: none; }
   footer { padding: 4px 24px 12px; font-size: 14px; color: #777; }
   h1, .fa { user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .hanging { position: absolute; z-index: 1; width: 0; pointer-events: none; animation: drop .9s; }
@@ -80,8 +80,7 @@
 <dialog id="how"><h2>What is this?<span>×</span></h2>
 <p class="about"><bdi>آویزون</bdi>, <i>aavizoon</i>, is “hanging” in Persian, and Nastaliq is hanging Naskh. Here each letter of a plain word goes to its place in Nastaliq, to see why it reads as it does.</p>
 <p><b>Slide</b> from plain to Nastaliq, and back</p>
-<p><b>Tap a letter</b> to follow it alone, and again for all</p>
-<p><b>Tap elsewhere</b> to play, and to stop</p>
+<p><b>Tap the word</b> to play, and to stop</p>
 <p><b>Read</b> a word in Nastaliq, then tap to see it plain</p>
 <p class="keys"><b><kbd>Space</kbd></b> plays, and stops</p>
 <p class="keys"><b><kbd>←</kbd> <kbd>→</kbd></b> next word, and the one before</p>
@@ -137,8 +136,8 @@
 // WORDS: [word, letters]; a letter has its colour, and its outlines, each as the points in the plain font, those same points in
 // Nastaliq, and for a few how far out of the straight way they go in between.
 const $ = id => document.getElementById(id), GO = 2000, REST = 1100;      // ms
-const IDLE = "#e6d8d8", PLAIN = "#333";
-let current, letters, plain, big, at = 0, alone = -1, playing = false, since, reading = "", deck = [];
+const PLAIN = "#333";
+let current, letters, plain, big, at = 0, playing = false, since, reading = "", deck = [];
 
 function outline(letter, t) {
   const bulge = 4 * t * (1 - t);
@@ -163,18 +162,14 @@ function box(ends, margin) {
 function fill(svg) {
   const make = name => document.createElementNS("http://www.w3.org/2000/svg", name), line = make("line"), far = 1e5;
   line.setAttribute("x1", -far); line.setAttribute("x2", far);
-  const paths = letters.map((_, i) => {
-    const path = make("path");
-    path.onclick = () => { if (reading) return; alone = alone === i ? -1 : i; paint(); };
-    return path;
-  });
+  const paths = letters.map(() => make("path"));
   svg.replaceChildren(line, ...paths);
   return paths;
 }
 
 function paint() {
   for (const paths of [plain, big]) paths.forEach((path, i) => {
-    const colour = reading === "asked" ? PLAIN : alone >= 0 && alone !== i ? IDLE : letters[i].col;
+    const colour = reading === "asked" ? PLAIN : letters[i].col;
     path.setAttribute("fill", colour); path.setAttribute("stroke", colour);
   });
 }
@@ -186,7 +181,7 @@ function go(t) {
 
 function choose(n) {
   if (playing && n !== current) { at = 0; since = performance.now() + REST; }      // a new word plays from its start
-  current = n; letters = WORDS[n][1]; alone = -1;
+  current = n; letters = WORDS[n][1];
   $("plain").setAttribute("viewBox", box([0], 60)); $("word").setAttribute("viewBox", box([0, 1], 90));
   plain = fill($("plain")); big = fill($("word"));
   letters.forEach((letter, i) => plain[i].setAttribute("d", outline(letter, 0)));
@@ -197,14 +192,13 @@ function choose(n) {
   $("words").children[n].scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
-// There and back at an even speed, with a rest at each end, and on to the next word, unless a letter's being followed.  It
-// starts from where the slider is.
+// There and back at an even speed, with a rest at each end, and on to the next word.  It starts from where the slider is.
 const place = ms => ms < 0 ? 0 : ms < GO ? ms / GO : ms < GO + REST ? 1 : ms < 2 * GO + REST ? 1 - (ms - GO - REST) / GO : 0;
 function frame(now) {
   if (!playing) return;
   since ??= now - (at < 1 ? at * GO : GO + REST);
   if (now - since > 2 * GO + 1.5 * REST) {
-    if (alone < 0) choose((current + 1) % WORDS.length);
+    choose((current + 1) % WORDS.length);
     since = now + REST;
   }
   go(place(now - since));
@@ -241,8 +235,7 @@ function read(on) {
   if (on) ask(); else { reading = ""; choose(current); }
 }
 $("read").onclick = () => read(!reading);
-// A tap on a letter follows it, and one anywhere beside them plays, or stops.
-$("stage").onclick = ({ target }) => { if (reading) tap(); else if (!target.closest("path")) play(!playing); };
+$("stage").onclick = () => { if (reading) tap(); else play(!playing); };
 // The words go right to left: the left arrow is the next one, the right the one before.  Up and down go to the row above
 // or below, to the word nearest to straight that way.
 function arrow(key) {
@@ -299,7 +292,7 @@ const changed = async () => {
 };
 const version = changed();
 document.addEventListener("visibilitychange", async () => {
-  const state = () => [current, at, alone, playing, reading, how.open].join(), was = state();
+  const state = () => [current, at, playing, reading, how.open].join(), was = state();
   if (document.hidden || playing || reading || how.open) return;
   const newest = await changed();
   if (newest && newest !== await version && state() === was) location.reload();
