@@ -291,6 +291,19 @@ function visit() {
 }
 addEventListener("hashchange", visit);
 visit();
+// Left open, as an installed app may be for days, it looks for a newer version when it's come back to, and opens that one, if
+// nothing's going on.
+const changed = async () => {
+  const page = await fetch("./", { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(3000) }).catch(() => {});
+  return page?.ok && page.headers.get("Last-Modified");
+};
+const version = changed();
+document.addEventListener("visibilitychange", async () => {
+  const state = () => [current, at, alone, playing, reading, how.open].join(), was = state();
+  if (document.hidden || playing || reading || how.open) return;
+  const newest = await changed();
+  if (newest && newest !== await version && state() === was) location.reload();
+});
 // It works offline too, once it's been visited (sw.js).  Not on a test server, where it would show what was there before.
 if ("serviceWorker" in navigator && !/^(localhost|127\.)/.test(location.hostname)) addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=8383476f7b").catch(() => {}));
 </script>
