@@ -41,7 +41,8 @@ Python with numpy, fontTools and skia-pathops, and HarfBuzz's `hb-shape`. Put th
     python words.py     # makes ../words.js
     python test.py      # at both ends each word has to be the font's own ink
 
-To add a word, put it in `words.py`. Where its letters join in a way that isn't in `pins.py` yet, they're matched by
+To add a word, put it in `words.py`. (The words are put in order, easy to hard: by how many joins a
+word has, and then how far its ink moves.) Where its letters join in a way that isn't in `pins.py` yet, they're matched by
 program, which often gets them wrong, and `words.py` says which: number them with `python number.py WORD` (this needs
 `rsvg-convert`), and pin them.
 
