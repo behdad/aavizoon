@@ -53,9 +53,8 @@
   h1, .fa { user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .hanging { position: absolute; z-index: 1; width: 0; pointer-events: none; animation: drop .9s; }
   .hanging.up { transform: translateY(-560px); transition: transform .8s ease-in; }
-  .hanging svg { position: absolute; left: -125px; height: min(430px, 82vh); transform-origin: 125px 0; animation: swing 5s ease-in-out, sway 3.6s ease-in-out 5s infinite; }
-  .hanging.left { scale: -1 1; }
-  .hanging :is(path, circle, ellipse) { pointer-events: auto; cursor: pointer; }
+  .hanging svg { position: absolute; height: min(430px, 82vh); translate: calc(-1 * var(--rope)) 0; transform-origin: var(--rope) 0; animation: swing 5s ease-in-out, sway 3.6s ease-in-out 5s infinite; }
+  .hanging :is(path, circle, ellipse, rect, text) { pointer-events: auto; cursor: pointer; }
   @keyframes drop { 0% { transform: translateY(-560px); animation-timing-function: ease-in; } 60% { transform: none; animation-timing-function: ease-out; } 78% { transform: translateY(-16px); animation-timing-function: ease-in; } }
   @keyframes swing { 0%, 12% { transform: rotate(0); } 24% { transform: rotate(11deg); } 42% { transform: rotate(-9deg); } 60% { transform: rotate(6.5deg); } 80% { transform: rotate(-4deg); } }
   @keyframes sway { 25% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } }
@@ -86,7 +85,32 @@
 <p class="keys"><b><kbd>←</kbd> <kbd>→</kbd></b> next word, and the one before</p>
 <p class="keys"><b><kbd>↑</kbd> <kbd>↓</kbd></b> the word above, or below</p>
 <p class="keys"><b><kbd>?</kbd></b> opens this, and closes it</p></dialog>
-<template id="friend"><svg viewBox="0 0 170 430" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<template id="him"><svg viewBox="0 0 190 430" fill="none" stroke-linecap="round" stroke-linejoin="round" style="--rope: 23.68%">
+  <path d="M45 0V392" stroke="#b98f5a" stroke-width="6"/><path d="M45 2V392" stroke="#e0bd8a" stroke-width="6" stroke-dasharray="3 7" stroke-linecap="butt"/>
+  <path d="M41 398L37 417M45 398V422M49 398L53 418" stroke="#b98f5a" stroke-width="3"/>
+  <path d="M98 312L54 322L40 372" stroke="#a48f6b" stroke-width="26"/><path d="M98 312L54 322L40 372" stroke="#dfd3be" stroke-width="22"/><path d="M42 380L28 384" stroke="#3b2a22" stroke-width="17"/>
+  <path d="M68 234C80 220 116 220 128 234C133 256 131 290 129 315C114 325 84 325 70 315C66 290 62 256 68 234Z" fill="#eadfcd" stroke="#a48f6b" stroke-width="2"/>
+  <path d="M72 268H85V281H71ZM110 293H125V307H110Z" fill="#bba88f"/><path d="M92 284Q103 274 119 275Q109 285 92 284ZM92 296Q99 289 107 290Q101 297 92 296ZM72 303L81 290L91 303Z" fill="#5a514b"/>
+  <path d="M110 316L64 336L53 378" stroke="#a48f6b" stroke-width="27"/><path d="M110 316L64 336L53 378" stroke="#f0e8d9" stroke-width="23"/><path d="M57 384L40 390" stroke="#4a352b" stroke-width="18"/>
+  <ellipse cx="45" cy="398" rx="10" ry="8" fill="#b98f5a"/>
+  <path d="M121 242L150 234L157 196" stroke="#a48f6b" stroke-width="23"/><path d="M121 242L150 234L157 196" stroke="#eadfcd" stroke-width="19"/><path d="M158 184L148 168M159 182V161M161 184L170 165M155 188L143 181" stroke="#f0c1a0" stroke-width="6.500"/><circle cx="158" cy="186" r="9.500" fill="#f0c1a0"/>
+  <path d="M62 232C74 246 122 246 134 232L128 216H68Z" fill="#cfc1ab" stroke="#a48f6b" stroke-width="2"/>
+  <path d="M86 250L84 281M110 250L112 279" stroke="#fbf6ec" stroke-width="3"/>
+  <path d="M74 246L57 208L46 158" stroke="#a48f6b" stroke-width="23"/><path d="M74 246L57 208L46 158" stroke="#f1e8d8" stroke-width="19"/>
+  <circle cx="45" cy="146" r="9.500" fill="#f0c1a0"/><path d="M38 144H52M38 149H52" stroke="#d99a7c" stroke-width="1.500"/>
+  <circle cx="69" cy="184" r="6.500" fill="#e3ab8c"/><circle cx="127" cy="184" r="6.500" fill="#e3ab8c"/>
+  <path d="M70 172C70 126 126 126 126 172C128 200 118 220 98 220C78 220 68 200 70 172Z" fill="#f0c1a0"/>
+  <path d="M69.500 178C69 166 71 156 76 149.500C78 153 76 166 75.500 178ZM126.500 178C127 166 125 156 120 149.500C118 153 120 166 120.500 178Z" fill="#a39c98"/>
+  <path d="M70.500 186C68.500 197 62 206 60 217C59 224 60 231 62 236L65 235Q65 241 68 246L71.500 244Q73 250 77.500 254L81 251Q84 257 89.500 260.500L92.500 256.500Q96 261 101 262.500L103.500 257.500Q107.500 260 112.500 258.500L113.500 253.500Q118 254 121.500 251L121.500 246Q126 245 129 241L128 236.500Q132 234 134.500 229L133.500 225C137 217 134 207 130 200C127.500 195 126.500 191 125.500 186C124 193 121 198 116 201H80C75 198 72 193 70.500 186Z" fill="#aca7a4" stroke="#aca7a4" stroke-width="1.500"/>
+  <path d="M74 207C72 216 74 224 77 231L80.500 228Q81 236 85 242L88.500 236Q90 245 95 251L98.500 243Q101 248 105 249L107.500 237Q111 240 114 238L115 228L119 230C122 223 124 215 122 207Z" fill="#453c38" stroke="#453c38" stroke-width="1.500"/>
+  <path d="M68 217Q66 224 69 232M73 230Q73 238 77 243M82 246Q84 251 88 253M128 214Q131 221 128 229M122 231Q123 238 120 244M113 244Q113 249 110 252M97 247Q96 253 99 257" stroke="#dedad7" stroke-width="2"/><path d="M84 226Q83 232 87 237M111 224Q113 230 110 235M98 229Q95 236 99 241" stroke="#8d8581" stroke-width="2"/>
+  <path d="M98 200.500C90 195 78 197 73.500 206C71 211 71 217 73 221C79 215 88 214.500 98 214.500C108 214.500 117 215 123 221C125 217 125 211 122.500 206C118 197 106 195 98 200.500Z" fill="#2b2321"/><path d="M90 217.500Q98 221.500 106 217.500" stroke="#b9695d" stroke-width="3"/>
+  <path d="M76 169Q84 163 92 168M105 168Q113 163 120 170" stroke="#2b2321" stroke-width="4.500"/>
+  <circle cx="84" cy="182" r="2.800" fill="#333"/><circle cx="112" cy="182" r="2.800" fill="#333"/>
+  <circle cx="84" cy="182" r="10.500" fill="#ffffff55" stroke="#17171b" stroke-width="3.500"/><rect x="102" y="172" width="20" height="20" rx="4.500" fill="#ffffff55" stroke="#17171b" stroke-width="3.500"/><path d="M95 180Q98 177 101 180" stroke="#17171b" stroke-width="3.500"/>
+  <path d="M95.500 185C92 192 88.500 198 92.500 201.500Q98 203.500 103.500 201.500C107.500 198 104 192 100.500 185" fill="#e3ab8c"/>
+</svg></template>
+<template id="her"><svg viewBox="0 0 170 430" fill="none" stroke-linecap="round" stroke-linejoin="round" style="--rope: 73.53%">
   <path d="M125 0V392" stroke="#b98f5a" stroke-width="6"/><path d="M125 2V392" stroke="#e0bd8a" stroke-width="6" stroke-dasharray="3 7" stroke-linecap="butt"/>
   <path d="M121 398L117 418M125 398V422M129 398L133 417" stroke="#b98f5a" stroke-width="3"/>
   <path d="M68 236L104 196L124 158" stroke="#3f5c80" stroke-width="19"/>
@@ -227,14 +251,14 @@ function arrow(key) {
   const row = down ? Math.min(...rows) : Math.max(...rows), off = button => Math.abs(middle(button) - middle(here));
   return buttons.indexOf(buttons.filter(button => button.offsetTop === row).reduce((a, b) => off(b) < off(a) ? b : a));
 }
-// Two taps on either name, and someone's hanging from it, which is what it means.  Two more, or one on her, and up she goes.
+// Two taps on a name, and someone's hanging from it, which is what it means: Behdad from Aavizoon, and a friend from آویزون.  Two
+// more, or one on who hangs there, and up they go.
 function hang(name) {
-  const old = document.querySelector(".hanging:not(.up)");
-  if (old) { old.classList.add("up"); setTimeout(() => old.remove(), 900); if (old.name === name) return; }
-  const her = document.createElement("div"), { left, right, bottom } = name.getBoundingClientRect(), middle = (left + right) / 2;
-  her.className = "hanging"; her.classList.toggle("left", middle < innerWidth / 2);      // on the side with the room
-  her.style.left = middle + "px"; her.style.top = bottom - 8 + "px"; her.name = name;
-  her.append($("friend").content.cloneNode(true)); her.onclick = () => hang(name); document.body.append(her);
+  const old = [...document.querySelectorAll(".hanging:not(.up)")].find(one => one.name === name);
+  if (old) { old.classList.add("up"); setTimeout(() => old.remove(), 900); return; }
+  const one = document.createElement("div"), { left, right, bottom } = name.getBoundingClientRect();
+  one.className = "hanging"; one.style.left = (left + right) / 2 + "px"; one.style.top = bottom - 8 + "px"; one.name = name;
+  one.append($(name.tagName === "H1" ? "him" : "her").content.cloneNode(true)); one.onclick = () => hang(name); document.body.append(one);
 }
 for (const name of document.querySelectorAll("h1, .fa")) {
   let last = -1000;
