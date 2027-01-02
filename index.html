@@ -27,13 +27,13 @@
   #help { position: relative; margin-right: auto; padding: 4px 12px; background: #f3dfdf; color: var(--dark); }
   #help::after { content: ""; position: absolute; inset: -8px; }      /* for a finger */
   #help:hover { background: var(--dark); color: #fff; }
-  dialog { box-sizing: border-box; width: 430px; max-width: calc(100% - 28px); border: 0; border-radius: 8px; padding: 18px 24px 22px; background: #fff; color: var(--ink); font-size: 16px; box-shadow: 0 8px 40px #0004; outline: none; cursor: pointer; }
+  dialog { box-sizing: border-box; width: 480px; max-width: calc(100% - 28px); border: 0; border-radius: 8px; padding: 18px 24px 22px; background: #fff; color: var(--ink); font-size: 16px; box-shadow: 0 8px 40px #0004; outline: none; cursor: pointer; }
   dialog::backdrop { background: #14141961; }
   dialog h2 { margin: 0 0 12px; font: 24px/1.2 Anton, sans-serif; letter-spacing: .02em; color: var(--accent); }
   dialog h2 span { float: right; font: 26px/1 "PT Sans", sans-serif; color: #777; }
   dialog p { display: flex; gap: 14px; margin: 9px 0 0; } dialog p > b { flex: none; width: 112px; } dialog .about { display: block; margin-bottom: 16px; line-height: 1.45; }
   kbd { display: inline-block; min-width: 14px; padding: 1px 6px; border-radius: 5px; background: #f3dfdf; color: var(--dark); font: inherit; text-align: center; }
-  @media (pointer: coarse) { .keys { display: none !important; } }      /* a finger, so likely no keyboard */
+  @media (pointer: coarse) { .keys { display: none !important; } } @media not (pointer: coarse) { .finger { display: none; } }      /* a finger, so likely no keyboard */
   .bar { display: flex; gap: 14px; align-items: center; margin: 12px 24px 0; padding: 10px 16px; background: #fff; border-radius: 8px; box-shadow: 0 1px 8px #0002; }
   input { direction: rtl; flex: 1; min-width: 60px; height: 28px; accent-color: var(--accent); }
   button { font: inherit; border: 0; border-radius: 8px; background: var(--accent); color: #fff; padding: 8px 16px; cursor: pointer; }
@@ -81,6 +81,7 @@
 <p class="about"><bdi>آویزون</bdi>, <i>aavizoon</i>, is “hanging” in Persian, and Nastaliq is hanging Naskh. Here each letter of a plain word goes to its place in Nastaliq, to see why it reads as it does.</p>
 <p><b>Slide</b> from plain to Nastaliq, and back</p>
 <p><b>Tap the word</b> to play, and to stop</p>
+<p class="finger"><b>Swipe</b> right for the next word, left to go back</p>
 <p><b>Read</b> a word in Nastaliq, then tap to see it plain</p>
 <p class="keys"><b><kbd>Space</kbd></b> plays, and stops</p>
 <p class="keys"><b><kbd>←</kbd> <kbd>→</kbd></b> next word, and the one before</p>
@@ -248,6 +249,16 @@ function arrow(key) {
   const row = down ? Math.min(...rows) : Math.max(...rows), off = button => Math.abs(middle(button) - middle(here));
   return buttons.indexOf(buttons.filter(button => button.offsetTop === row).reduce((a, b) => off(b) < off(a) ? b : a));
 }
+// A swipe with one finger is an arrow: to the right is the next word, as a page is turned in Persian.  Not when the page is
+// zoomed in, as then it moves it.
+let finger;
+$("stage").ontouchstart = ({ touches }) => { finger = touches.length === 1 && !(visualViewport?.scale > 1.01) && touches[0]; };
+$("stage").ontouchend = ({ changedTouches: [end] }) => {
+  if (!finger) return;
+  const x = end.clientX - finger.clientX, y = end.clientY - finger.clientY; finger = undefined;
+  if (Math.abs(x) < 40 || Math.abs(x) < 2 * Math.abs(y)) return;
+  if (reading) tap(); else choose(arrow(x > 0 ? "ArrowLeft" : "ArrowRight"));
+};
 // Two taps on a name, and someone's hanging from it, which is what it means: Behdad from Aavizoon, and a friend from آویزون.  Two
 // more, or one on who hangs there, and up they go.
 function hang(name) {

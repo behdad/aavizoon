@@ -7,7 +7,7 @@ why Nastaliq reads as it does: which part of the hanging word is the letter they
 
 The name: آویزون, *aavizoon*, is "hanging" in everyday Persian, and *Nastaliq* is *Naskh* and *Taʿliq*, "hanging".
 
-Slide, or press Play (or the space bar, or tap the word).
+Slide, or press Play (or the space bar, or tap the word). Swipe, or press the arrow keys, for another word.
 
 Or press Read: a word in Nastaliq, all in one colour. Read it, then tap to see it go back to plain.
 
