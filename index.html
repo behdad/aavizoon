@@ -159,6 +159,7 @@ function go(t) {
 }
 
 function choose(n) {
+  if (playing && n !== current) { at = 0; since = performance.now() + REST; }      // a new word plays from its start
   current = n; letters = WORDS[n][1]; alone = -1;
   $("plain").setAttribute("viewBox", box([0], 60)); $("word").setAttribute("viewBox", box([0, 1], 90));
   plain = fill($("plain")); big = fill($("word"));
